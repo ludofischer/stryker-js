@@ -306,7 +306,7 @@ export class JestTestRunner implements TestRunner {
   }
 
   private setEnv() {
-    // Force colors off: https://github.com/chalk/supports-color#info
+    // Force colors off: https://nodejs.org/api/util.html#utilstyletextformat-text-options
     process.env.FORCE_COLOR = '0';
     // Set node environment for issues like these: https://github.com/stryker-mutator/stryker-js/issues/3580
     process.env.NODE_ENV = 'test';

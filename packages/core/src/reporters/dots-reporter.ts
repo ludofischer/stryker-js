@@ -1,6 +1,6 @@
 import os from 'os';
 
-import chalk from 'chalk';
+import { styleText } from "node:util";
 import { Reporter } from '@stryker-mutator/api/report';
 import type { MutantResult } from '@stryker-mutator/api/core';
 
@@ -12,13 +12,13 @@ export class DotsReporter implements Reporter {
         toLog = '.';
         break;
       case 'Timeout':
-        toLog = chalk.yellow('T');
+        toLog = styleText("yellow", 'T');
         break;
       case 'Survived':
-        toLog = chalk.bold.red('S');
+        toLog = styleText(["bold", "red"], 'S');
         break;
       case 'RuntimeError':
-        toLog = chalk.yellow('E');
+        toLog = styleText("yellow", 'E');
         break;
       default:
         toLog = '';

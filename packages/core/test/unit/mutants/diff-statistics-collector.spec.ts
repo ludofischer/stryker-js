@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import chalk from 'chalk';
+import { styleText } from 'node:util';
 
 import {
   DiffChanges,
@@ -31,7 +31,7 @@ describe(DiffStatisticsCollector.name, () => {
     sut.count('src/foo.js', 'added', 40);
     sut.count('src/bar.js', 'added');
     sut.count('src/baz.js', 'removed');
-    const expected = `${chalk.yellowBright(3)} files changed (${chalk.greenBright('+41')} ${chalk.redBright('-1')})`;
+    const expected = `${styleText('yellowBright', String(3))} files changed (${styleText('greenBright', '+41')} ${styleText('redBright', '-1')})`;
     const actual = sut.createTotalsReport();
     expect(actual).eq(expected);
   });
@@ -42,9 +42,9 @@ describe(DiffStatisticsCollector.name, () => {
     sut.count('src/bar.js', 'added');
     sut.count('src/baz.js', 'removed');
     const expected = [
-      `src/foo.js ${chalk.greenBright('+40')} ${chalk.redBright('-0')}`,
-      `src/bar.js ${chalk.greenBright('+1')} ${chalk.redBright('-0')}`,
-      `src/baz.js ${chalk.greenBright('+0')} ${chalk.redBright('-1')}`,
+      `src/foo.js ${styleText('greenBright', '+40')} ${styleText('redBright', '-0')}`,
+      `src/bar.js ${styleText('greenBright', '+1')} ${styleText('redBright', '-0')}`,
+      `src/baz.js ${styleText('greenBright', '+0')} ${styleText('redBright', '-1')}`,
     ];
     const actual = sut.createDetailedReport();
     expect(actual).deep.eq(expected);
@@ -54,7 +54,7 @@ describe(DiffStatisticsCollector.name, () => {
     const sut = new DiffStatisticsCollector();
     expect(sut.createDetailedReport()).lengthOf(0);
     expect(sut.createTotalsReport()).eq(
-      `${chalk.yellowBright(0)} files changed (${chalk.greenBright('+0')} ${chalk.redBright('-0')})`,
+      `${styleText('yellowBright', String(0))} files changed (${styleText('greenBright', '+0')} ${styleText('redBright', '-0')})`,
     );
   });
 });

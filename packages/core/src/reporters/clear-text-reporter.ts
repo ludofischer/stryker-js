@@ -1,6 +1,5 @@
 import os from 'os';
 
-import chalk, { Color } from 'chalk';
 import { schema, Position, StrykerOptions } from '@stryker-mutator/api/core';
 import { Logger } from '@stryker-mutator/api/logging';
 import { commonTokens } from '@stryker-mutator/api/plugin';
@@ -19,15 +18,14 @@ import { tokens } from 'typed-inject';
 import { getEmojiForStatus, plural } from '../utils/string-utils.js';
 
 import { ClearTextScoreTable } from './clear-text-score-table.js';
+import { styleText } from 'node:util';
 
 export class ClearTextReporter implements Reporter {
   public static inject = tokens(commonTokens.logger, commonTokens.options);
   constructor(
     private readonly log: Logger,
     private readonly options: StrykerOptions,
-  ) {
-    this.configConsoleColor();
-  }
+  ) {}
 
   private readonly out: NodeJS.WritableStream = process.stdout;
 
@@ -38,12 +36,6 @@ export class ClearTextReporter implements Reporter {
   private readonly writeDebugLine = (input: string) => {
     this.log.debug(input);
   };
-
-  private configConsoleColor() {
-    if (!this.options.allowConsoleColors) {
-      chalk.level = 0; // All colors disabled
-    }
-  }
 
   public onMutationTestReportReady(
     _report: schema.MutationTestResult,
@@ -173,14 +165,14 @@ export class ClearTextReporter implements Reporter {
       .split('\n')
       .filter(Boolean)
       .forEach((line) => {
-        logImplementation(chalk.red('-   ' + line));
+        logImplementation(this.color('red', '-   ' + line));
       });
     result
       .getMutatedLines()
       .split('\n')
       .filter(Boolean)
       .forEach((line) => {
-        logImplementation(chalk.green('+   ' + line));
+        logImplementation(this.color('green', '+   ' + line));
       });
     if (result.status === 'Survived') {
       if (result.static) {
@@ -205,16 +197,19 @@ export class ClearTextReporter implements Reporter {
   ): string {
     return [
       this.color('cyan', fileName),
-      this.color('yellow', position.line),
-      this.color('yellow', position.column),
+      this.color('yellow', position.line.toString()),
+      this.color('yellow', position.column.toString()),
     ].join(':');
   }
 
-  private color(color: Color, ...text: unknown[]) {
-    if (this.options.clearTextReporter.allowColor) {
-      return chalk[color](...text);
+  private color(color: Parameters<typeof styleText>[0], text: string) {
+    if (
+      this.options.clearTextReporter.allowColor &&
+      this.options.allowConsoleColors
+    ) {
+      return styleText(color, text);
     }
-    return text.join('');
+    return text;
   }
 
   private logExecutedTests(

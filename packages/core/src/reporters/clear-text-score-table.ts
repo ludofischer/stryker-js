@@ -7,9 +7,8 @@ import {
 
 import { MetricsResult } from 'mutation-testing-metrics';
 
-import chalk from 'chalk';
-
 import { stringWidth } from '../utils/string-utils.js';
+import { styleText } from 'node:util';
 
 const FILES_ROOT_NAME = 'All files';
 
@@ -104,6 +103,7 @@ class MutationScoreColumn extends SingleColumn {
     rows: MetricsResult,
     private readonly thresholds: MutationScoreThresholds,
     private readonly scoreType: 'total' | 'covered',
+    private readonly allowConsoleColors: boolean,
   ) {
     super(
       scoreType,
@@ -123,15 +123,18 @@ class MutationScoreColumn extends SingleColumn {
       mutationScore: score,
       mutationScoreBasedOnCoveredCode: coveredScore,
     } = metricsResult.metrics;
+    if (!this.allowConsoleColors) {
+      return (text: string) => text;
+    }
     const scoreToUse = this.scoreType === 'total' ? score : coveredScore;
     if (isNaN(scoreToUse)) {
-      return chalk.grey;
+      return (text: string) => styleText('grey', text);
     } else if (scoreToUse >= this.thresholds.high) {
-      return chalk.green;
+      return (text: string) => styleText('green', text);
     } else if (scoreToUse >= this.thresholds.low) {
-      return chalk.yellow;
+      return (text: string) => styleText('yellow', text);
     } else {
-      return chalk.red;
+      return (text: string) => styleText('red', text);
     }
   }
 }
@@ -199,8 +202,18 @@ export class ClearTextScoreTable {
       new GroupColumn('', new FileColumn(metricsResult)),
       new GroupColumn(
         '% Mutation score',
-        new MutationScoreColumn(metricsResult, options.thresholds, 'total'),
-        new MutationScoreColumn(metricsResult, options.thresholds, 'covered'),
+        new MutationScoreColumn(
+          metricsResult,
+          options.thresholds,
+          'total',
+          options.allowConsoleColors,
+        ),
+        new MutationScoreColumn(
+          metricsResult,
+          options.thresholds,
+          'covered',
+          options.allowConsoleColors,
+        ),
       ),
       new GroupColumn(
         '',

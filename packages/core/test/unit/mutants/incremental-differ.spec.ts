@@ -4,7 +4,7 @@ import { Mutant, MutantStatus, schema } from '@stryker-mutator/api/core';
 import { factory, testInjector } from '@stryker-mutator/test-helpers';
 import { deepFreeze } from '@stryker-mutator/util';
 import { expect } from 'chai';
-import chalk from 'chalk';
+import { styleText } from 'node:util';
 import sinon from 'sinon';
 
 import { IncrementalDiffer } from '../../../src/mutants/index.js';
@@ -792,7 +792,7 @@ describe(IncrementalDiffer.name, () => {
         testInjector.logger.info,
         `Incremental report:\n\tMutants:\t${mutantStatisticsCollector!.createTotalsReport()}` +
           `\n\tTests:\t\t${testStatisticsCollector!.createTotalsReport()}` +
-          `\n\tResult:\t\t${chalk.yellowBright(0)} of 1 mutant result(s) are reused.`,
+          `\n\tResult:\t\t${styleText('yellowBright', String(0))} of 1 mutant result(s) are reused.`,
       );
     });
 
@@ -807,7 +807,7 @@ describe(IncrementalDiffer.name, () => {
       sinon.assert.calledWithExactly(
         testInjector.logger.info,
         `Incremental report:\n\tMutants:\t${mutantStatisticsCollector!.createTotalsReport()}` +
-          `\n\tResult:\t\t${chalk.yellowBright(1)} of 1 mutant result(s) are reused.`,
+          `\n\tResult:\t\t${styleText('yellowBright', String(1))} of 1 mutant result(s) are reused.`,
       );
     });
 

@@ -1,6 +1,6 @@
 import os from 'os';
 
-import chalk from 'chalk';
+import { styleText } from 'node:util';
 import { expect } from 'chai';
 import { testInjector, factory } from '@stryker-mutator/test-helpers';
 import { MetricsResult } from 'mutation-testing-metrics';
@@ -53,9 +53,9 @@ describe(ClearTextScoreTable.name, () => {
         '                               | % Mutation score |          |           |            |          |          |',
         'File                           |  total | covered | # killed | # timeout | # survived | # no cov | # errors |',
         '-------------------------------|--------|---------|----------|-----------|------------|----------|----------|',
-        `All files                      |${chalk.green('  80.00 ')}|${chalk.green('   82.00 ')}|        1 |         2 |          3 |        4 |       11 |`,
-        ` child1                        |${chalk.yellow('  60.00 ')}|${chalk.yellow('   62.00 ')}|        0 |         0 |          0 |        0 |        0 |`,
-        `  some/test/for/a/deep/file.js |${chalk.red('  59.99 ')}|${chalk.red('   58.00 ')}|        0 |         0 |          0 |        0 |        0 |`,
+        `All files                      |${styleText('green', '  80.00 ')}|${styleText('green', '   82.00 ')}|        1 |         2 |          3 |        4 |       11 |`,
+        ` child1                        |${styleText('yellow', '  60.00 ')}|${styleText('yellow', '   62.00 ')}|        0 |         0 |          0 |        0 |        0 |`,
+        `  some/test/for/a/deep/file.js |${styleText('red', '  59.99 ')}|${styleText('red', '   58.00 ')}|        0 |         0 |          0 |        0 |        0 |`,
         '-------------------------------|--------|---------|----------|-----------|------------|----------|----------|',
       ]);
     });
@@ -106,12 +106,12 @@ describe(ClearTextScoreTable.name, () => {
       const sut = new ClearTextScoreTable(input, options);
 
       const table = sut.draw();
-      expect(table).contains(chalk.red(' 49.99 '));
-      expect(table).contains(chalk.yellow(' 50.00 '));
-      expect(table).contains(chalk.yellow(' 50.01 '));
-      expect(table).contains(chalk.yellow(' 59.99 '));
-      expect(table).contains(chalk.green(' 60.00 '));
-      expect(table).contains(chalk.green(' 60.01 '));
+      expect(table).contains(styleText('red', ' 49.99 '));
+      expect(table).contains(styleText('yellow', ' 50.00 '));
+      expect(table).contains(styleText('yellow', ' 50.01 '));
+      expect(table).contains(styleText('yellow', ' 59.99 '));
+      expect(table).contains(styleText('green', ' 60.00 '));
+      expect(table).contains(styleText('green', ' 60.01 '));
     });
 
     it('should color score in red and green if low equals high thresholds', () => {
@@ -131,9 +131,9 @@ describe(ClearTextScoreTable.name, () => {
       const sut = new ClearTextScoreTable(input, options);
 
       const table = sut.draw();
-      expect(table).contains(chalk.red(' 49.99 '));
-      expect(table).contains(chalk.green(' 50.00 '));
-      expect(table).contains(chalk.green(' 50.01 '));
+      expect(table).contains(styleText('red', ' 49.99 '));
+      expect(table).contains(styleText('green', ' 50.00 '));
+      expect(table).contains(styleText('green', ' 50.01 '));
     });
   });
 });

@@ -2,7 +2,7 @@ import os from 'os';
 
 import { expect } from 'chai';
 import sinon from 'sinon';
-import chalk from 'chalk';
+import { styleText } from "node:util";
 import { factory } from '@stryker-mutator/test-helpers';
 
 import { DotsReporter } from '../../../src/reporters/dots-reporter.js';
@@ -25,12 +25,12 @@ describe(DotsReporter.name, () => {
 
     it('should log "T" when status is TimedOut', () => {
       sut.onMutantTested(factory.timeoutMutantResult());
-      expect(process.stdout.write).to.have.been.calledWith(chalk.yellow('T'));
+      expect(process.stdout.write).to.have.been.calledWith(styleText("yellow", 'T'));
     });
 
     it('should log "S" when status is Survived', () => {
       sut.onMutantTested(factory.mutantResult({ status: 'Survived' }));
-      expect(process.stdout.write).to.have.been.calledWith(chalk.bold.red('S'));
+      expect(process.stdout.write).to.have.been.calledWith(styleText(["bold", "red"], 'S'));
     });
   });
 

@@ -1,10 +1,10 @@
-import chalk from 'chalk';
+import { styleText } from 'node:util';
 
 export class DiffChanges {
   public added = 0;
   public removed = 0;
   public toString(): string {
-    return `${chalk.greenBright(`+${this.added}`)} ${chalk.redBright(`-${this.removed}`)}`;
+    return `${styleText('greenBright', `+${this.added}`)} ${styleText('redBright', `-${this.removed}`)}`;
   }
 }
 export type DiffChange = 'added' | 'removed';
@@ -42,6 +42,6 @@ export class DiffStatisticsCollector {
   }
 
   public createTotalsReport(): string {
-    return `${chalk.yellowBright(this.changesByFile.size)} files changed (${this.total.toString()})`;
+    return `${styleText('yellowBright', this.changesByFile.size.toString())} files changed (${this.total.toString()})`;
   }
 }

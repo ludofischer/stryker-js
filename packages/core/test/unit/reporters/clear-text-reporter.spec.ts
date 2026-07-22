@@ -5,7 +5,7 @@ import { testInjector, factory } from '@stryker-mutator/test-helpers';
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import chalk from 'chalk';
+import { styleText } from 'node:util';
 
 import { calculateMutationTestMetrics } from 'mutation-testing-metrics';
 
@@ -54,8 +54,8 @@ describe(ClearTextReporter.name, () => {
         '          | % Mutation score |          |           |            |          |          |',
         'File      |  total | covered | # killed | # timeout | # survived | # no cov | # errors |',
         '----------|--------|---------|----------|-----------|------------|----------|----------|',
-        `All files |${chalk.green(' 100.00 ')}|${chalk.green('  100.00 ')}|        1 |         0 |          0 |        0 |        0 |`,
-        ` file.js  |${chalk.green(' 100.00 ')}|${chalk.green('  100.00 ')}|        1 |         0 |          0 |        0 |        0 |`,
+        `All files |${styleText('green', ' 100.00 ')}|${styleText('green', '  100.00 ')}|        1 |         0 |          0 |        0 |        0 |`,
+        ` file.js  |${styleText('green', ' 100.00 ')}|${styleText('green', '  100.00 ')}|        1 |         0 |          0 |        0 |        0 |`,
         '----------|--------|---------|----------|-----------|------------|----------|----------|',
         '',
       ]);
@@ -144,7 +144,7 @@ describe(ClearTextReporter.name, () => {
         '          | % Mutation score |          |           |            |          |          |',
         'File      |  total | covered | # killed | # timeout | # survived | # no cov | # errors |',
         '----------|--------|---------|----------|-----------|------------|----------|----------|',
-        ` file.js  |${chalk.grey('    n/a ')}|${chalk.grey('     n/a ')}|        0 |         0 |          0 |        0 |        0 |`,
+        ` file.js  |${styleText('grey', '    n/a ')}|${styleText('grey', '     n/a ')}|        0 |         0 |          0 |        0 |        0 |`,
         '----------|--------|---------|----------|-----------|------------|----------|----------|',
         '',
       ]);
@@ -244,8 +244,8 @@ describe(ClearTextReporter.name, () => {
         '          | % Mutation score |          |           |            |          |          |',
         'File      |  total | covered | # killed | # timeout | # survived | # no cov | # errors |',
         '----------|--------|---------|----------|-----------|------------|----------|----------|',
-        `All files |${chalk.grey('    n/a ')}|${chalk.grey('     n/a ')}|        0 |         0 |          0 |        0 |        0 |`,
-        ` file.js  |${chalk.grey('    n/a ')}|${chalk.grey('     n/a ')}|        0 |         0 |          0 |        0 |        0 |`,
+        `All files |${styleText('grey', '    n/a ')}|${styleText('grey', '     n/a ')}|        0 |         0 |          0 |        0 |        0 |`,
+        ` file.js  |${styleText('grey', '    n/a ')}|${styleText('grey', '     n/a ')}|        0 |         0 |          0 |        0 |        0 |`,
         '----------|--------|---------|----------|-----------|------------|----------|----------|',
         '',
       ]);
@@ -298,9 +298,9 @@ describe(ClearTextReporter.name, () => {
         '          | % Mutation score |          |           |            |          |          |',
         'File      |  total | covered | # killed | # timeout | # survived | # no cov | # errors |',
         '----------|--------|---------|----------|-----------|------------|----------|----------|',
-        `All files |${chalk.green(' 100.00 ')}|${chalk.green('  100.00 ')}|        1 |         0 |          0 |        0 |        0 |`,
-        ` file.js  |${chalk.grey('    n/a ')}|${chalk.grey('     n/a ')}|        0 |         0 |          0 |        0 |        0 |`,
-        ` file2.js |${chalk.green(' 100.00 ')}|${chalk.green('  100.00 ')}|        1 |         0 |          0 |        0 |        0 |`,
+        `All files |${styleText('green', ' 100.00 ')}|${styleText('green', '  100.00 ')}|        1 |         0 |          0 |        0 |        0 |`,
+        ` file.js  |${styleText('grey', '    n/a ')}|${styleText('grey', '     n/a ')}|        0 |         0 |          0 |        0 |        0 |`,
+        ` file2.js |${styleText('green', ' 100.00 ')}|${styleText('green', '  100.00 ')}|        1 |         0 |          0 |        0 |        0 |`,
         '----------|--------|---------|----------|-----------|------------|----------|----------|',
         '',
       ]);
@@ -308,16 +308,43 @@ describe(ClearTextReporter.name, () => {
 
     it('should not color score if `allowConsoleColors` config is false', () => {
       testInjector.options.allowConsoleColors = false;
-      chalk.level = 1;
       sut = testInjector.injector.injectClass(ClearTextReporter); // recreate, `allowConsoleColors` is read in constructor
 
       act({
-        files: {},
+        files: {
+          'src/file.js': {
+            language: 'js',
+            mutants: [
+              {
+                id: '1',
+                location: {
+                  start: { line: 0, column: 0 },
+                  end: { line: 0, column: 0 },
+                },
+                mutatorName: 'Block',
+                replacement: '{}',
+                status: 'Killed',
+              },
+            ],
+            source: 'console.log("hello world!")',
+          },
+        },
         schemaVersion: '1.0',
         thresholds: factory.mutationScoreThresholds({}),
       });
 
-      expect(chalk.level).to.eq(0);
+      const serializedTable: string = stdoutStub.getCalls().pop()!.args[0];
+      const rows = serializedTable.split(os.EOL);
+      expect(rows).to.deep.eq([
+        '----------|------------------|----------|-----------|------------|----------|----------|',
+        '          | % Mutation score |          |           |            |          |          |',
+        'File      |  total | covered | # killed | # timeout | # survived | # no cov | # errors |',
+        '----------|--------|---------|----------|-----------|------------|----------|----------|',
+        `All files | 100.00 |  100.00 |        1 |         0 |          0 |        0 |        0 |`,
+        ` file.js  | 100.00 |  100.00 |        1 |         0 |          0 |        0 |        0 |`,
+        '----------|--------|---------|----------|-----------|------------|----------|----------|',
+        '',
+      ]);
     });
 
     describe('mutants', () => {
@@ -375,8 +402,12 @@ describe(ClearTextReporter.name, () => {
         expect(testInjector.logger.debug).calledWithMatch(
           sinon.match('[Killed] Math'),
         );
-        expect(testInjector.logger.debug).calledWith(chalk.red('-   foo'));
-        expect(testInjector.logger.debug).calledWith(chalk.green('+   bar'));
+        expect(testInjector.logger.debug).calledWith(
+          styleText('red', '-   foo'),
+        );
+        expect(testInjector.logger.debug).calledWith(
+          styleText('green', '+   bar'),
+        );
         expect(testInjector.logger.debug).calledWith(
           'Killed by: foo should be bar',
         );
@@ -389,8 +420,12 @@ describe(ClearTextReporter.name, () => {
         expect(testInjector.logger.debug).calledWithMatch(
           sinon.match('[CompileError] Math'),
         );
-        expect(testInjector.logger.debug).calledWith(chalk.red('-   foo'));
-        expect(testInjector.logger.debug).calledWith(chalk.green('+   bar'));
+        expect(testInjector.logger.debug).calledWith(
+          styleText('red', '-   foo'),
+        );
+        expect(testInjector.logger.debug).calledWith(
+          styleText('green', '+   bar'),
+        );
         expect(testInjector.logger.debug).calledWith(
           'Error message: could not call bar of undefined',
         );
@@ -400,8 +435,12 @@ describe(ClearTextReporter.name, () => {
         mutant.status = 'NoCoverage';
         act(report);
         expect(stdoutStub).calledWithMatch(sinon.match('[NoCoverage] Math'));
-        expect(stdoutStub).calledWith(`${chalk.red('-   foo')}${os.EOL}`);
-        expect(stdoutStub).calledWith(`${chalk.green('+   bar')}${os.EOL}`);
+        expect(stdoutStub).calledWith(
+          `${styleText('red', '-   foo')}${os.EOL}`,
+        );
+        expect(stdoutStub).calledWith(
+          `${styleText('green', '+   bar')}${os.EOL}`,
+        );
       });
 
       it('should report a Survived mutant to stdout', () => {
@@ -513,7 +552,7 @@ describe(ClearTextReporter.name, () => {
 
         expect(stdoutStub).to.have.been.calledWithMatch(
           sinon.match(
-            `${chalk.cyan('foo.js')}:${chalk.yellow('4')}:${chalk.yellow('6')}`,
+            `${styleText('cyan', 'foo.js')}:${styleText('yellow', '4')}:${styleText('yellow', '6')}`,
           ),
         );
       });
@@ -654,17 +693,17 @@ describe(ClearTextReporter.name, () => {
         expect(stdoutStub).calledWithMatch(sinon.match('All tests'));
         expect(stdoutStub).calledWithMatch(
           sinon.match(
-            `${chalk.greenBright('✓')} ${chalk.grey('foo should bar')} (killed 1)`,
+            `${styleText('greenBright', '✓')} ${styleText('grey', 'foo should bar')} (killed 1)`,
           ),
         );
         expect(stdoutStub).calledWithMatch(
           sinon.match(
-            `${chalk.blueBright('~')} ${chalk.grey('baz should qux')} (covered 1)`,
+            `${styleText('blueBright', '~')} ${styleText('grey', 'baz should qux')} (covered 1)`,
           ),
         );
         expect(stdoutStub).calledWithMatch(
           sinon.match(
-            `${chalk.redBright('✘')} ${chalk.grey('quux should corge')} (covered 0)`,
+            `${styleText('redBright', '✘')} ${styleText('grey', 'quux should corge')} (covered 0)`,
           ),
         );
       });

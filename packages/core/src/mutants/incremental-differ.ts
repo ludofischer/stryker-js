@@ -1,7 +1,7 @@
 import path from 'path';
 
 import { diff_match_patch as DiffMatchPatch } from 'diff-match-patch';
-import chalk from 'chalk';
+import { styleText } from 'node:util';
 import {
   schema,
   Mutant,
@@ -241,7 +241,7 @@ export class IncrementalDiffer {
       this.logger.info(
         `Incremental report:\n\tMutants:\t${mutantStatisticsCollector.createTotalsReport()}` +
           testInfo +
-          `\n\tResult:\t\t${chalk.yellowBright(reusedMutantCount)} of ${currentMutants.length} mutant result(s) are reused.`,
+          `\n\tResult:\t\t${styleText('yellowBright', reusedMutantCount.toString())} of ${currentMutants.length} mutant result(s) are reused.`,
       );
     }
     if (this.logger.isDebugEnabled()) {
