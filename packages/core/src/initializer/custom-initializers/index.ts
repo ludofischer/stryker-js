@@ -6,6 +6,7 @@ import {
 import type { resolveFromCwd } from '@stryker-mutator/util';
 
 import { coreTokens } from '../../di/index.js';
+import { execCommand } from '../../utils/exec.js';
 
 import { AngularInitializer } from './angular-initializer.js';
 import { CustomInitializer } from './custom-initializer.js';
@@ -14,7 +15,7 @@ import { VueJsInitializer } from './vue-js-initializer.js';
 import { SvelteInitializer } from './svelte-initializer.js';
 
 interface CustomInitializerContext extends BaseContext {
-  [coreTokens.execa]: typeof import('execa').execaCommand;
+  [coreTokens.execCommand]: typeof execCommand;
   [coreTokens.resolveFromCwd]: typeof resolveFromCwd;
 }
 

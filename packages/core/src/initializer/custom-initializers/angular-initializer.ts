@@ -1,7 +1,6 @@
 import os from 'os';
 import fs from 'fs/promises';
 
-import type { execaCommand } from 'execa';
 import { StrykerOptions } from '@stryker-mutator/api/core';
 import { Immutable, type resolveFromCwd } from '@stryker-mutator/util';
 import { commonTokens } from '@stryker-mutator/api/plugin';
@@ -10,6 +9,7 @@ import { Logger } from '@stryker-mutator/api/logging';
 import semver from 'semver';
 
 import { fileUtils } from '../../utils/file-utils.js';
+import type { execCommand as ExecCommand } from '../../utils/exec.js';
 import { coreTokens } from '../../di/index.js';
 
 import {
@@ -24,12 +24,12 @@ const karmaConfigFile = 'karma.conf.js';
 export class AngularInitializer implements CustomInitializer {
   public static inject = [
     commonTokens.logger,
-    coreTokens.execa,
+    coreTokens.execCommand,
     coreTokens.resolveFromCwd,
   ] as const;
   constructor(
     private readonly log: Logger,
-    private readonly execa: typeof execaCommand,
+    private readonly execCommand: typeof ExecCommand,
     private readonly resolve: typeof resolveFromCwd,
   ) {}
 
@@ -74,7 +74,7 @@ export class AngularInitializer implements CustomInitializer {
       this.log.info(
         `No "karma.conf.js" file found, running command: "${command}"`,
       );
-      const { stdout } = await this.execa(command);
+      const { stdout } = await this.execCommand(command);
       this.log.info(`\n${stdout}`);
     }
     return { config: this.config, guideUrl, dependencies: this.dependencies };

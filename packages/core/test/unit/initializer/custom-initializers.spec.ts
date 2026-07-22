@@ -3,12 +3,12 @@ import os from 'os';
 
 import sinon from 'sinon';
 import { expect } from 'chai';
-import type { execaCommand, Result } from 'execa';
 import { testInjector } from '@stryker-mutator/test-helpers';
 import type { resolveFromCwd } from '@stryker-mutator/util';
 import { PartialStrykerOptions } from '@stryker-mutator/api/core';
 
 import { coreTokens } from '../../../src/di/index.js';
+import type { execCommand } from '../../../src/utils/exec.js';
 
 import { inquire } from '../../../src/initializer/inquire.js';
 import { AngularInitializer } from '../../../src/initializer/custom-initializers/angular-initializer.js';
@@ -17,8 +17,6 @@ import { VueJsInitializer } from '../../../src/initializer/custom-initializers/v
 import { fileUtils } from '../../../src/utils/file-utils.js';
 import { SvelteInitializer } from '../../../src/initializer/custom-initializers/svelte-initializer.js';
 import { CustomInitializerConfiguration } from '../../../src/initializer/custom-initializers/custom-initializer.js';
-
-type ExecaBufferResult = Result<{ encoding: 'buffer' }>;
 
 describe('CustomInitializers', () => {
   let selectStub: sinon.SinonStubbedMember<typeof inquire.select>;
@@ -31,7 +29,7 @@ describe('CustomInitializers', () => {
 
   describe(AngularInitializer.name, () => {
     let sut: AngularInitializer;
-    let execaStub: sinon.SinonStubbedMember<typeof execaCommand>;
+    let execCommandStub: sinon.SinonStubbedMember<typeof execCommand>;
     let resolveStub: sinon.SinonStubbedMember<typeof resolveFromCwd>;
     let existsStub: sinon.SinonStubbedMember<typeof fileUtils.exists>;
     let readFileStub: sinon.SinonStubbedMember<typeof fs.readFile>;
@@ -40,7 +38,7 @@ describe('CustomInitializers', () => {
     beforeEach(() => {
       existsStub = sinon.stub(fileUtils, 'exists');
       readFileStub = sinon.stub(fs, 'readFile');
-      execaStub = sinon.stub();
+      execCommandStub = sinon.stub();
       resolveStub = sinon.stub();
       cpusStub = sinon.stub(os, 'cpus');
       const sevenCores = [
@@ -55,8 +53,8 @@ describe('CustomInitializers', () => {
       cpusStub.returns(sevenCores);
       sut = testInjector.injector
         .provideValue(
-          coreTokens.execa,
-          execaStub as unknown as typeof execaCommand,
+          coreTokens.execCommand,
+          execCommandStub as unknown as typeof execCommand,
         )
         .provideValue(coreTokens.resolveFromCwd, resolveStub)
         .injectClass(AngularInitializer);
@@ -98,7 +96,9 @@ describe('CustomInitializers', () => {
       resolveStub.returns('./node_modules/@angular/cli/package.json');
       existsStub.resolves(false);
       readFileStub.resolves('{"version": "15.1.0"}');
-      execaStub.resolves({ stdout: Uint8Array.from([]) } as ExecaBufferResult);
+      execCommandStub.resolves({
+        stdout: '',
+      } as Awaited<ReturnType<typeof execCommand>>);
 
       // Act
       await sut.createConfig();
@@ -110,7 +110,7 @@ describe('CustomInitializers', () => {
       );
       sinon.assert.calledOnceWithExactly(existsStub, 'karma.conf.js');
       sinon.assert.calledOnceWithExactly(
-        execaStub,
+        execCommandStub,
         'npx ng generate config karma',
       );
       sinon.assert.calledOnceWithExactly(
@@ -125,13 +125,15 @@ describe('CustomInitializers', () => {
       resolveStub.returns('./node_modules/@angular/cli/package.json');
       existsStub.resolves(false);
       readFileStub.resolves('{"version": "15.0.9"}'); // version 15.1 added the support
-      execaStub.resolves({ stdout: Uint8Array.from([]) } as ExecaBufferResult);
+      execCommandStub.resolves({
+        stdout: '',
+      } as Awaited<ReturnType<typeof execCommand>>);
 
       // Act
       await sut.createConfig();
 
       // Assert
-      sinon.assert.notCalled(execaStub);
+      sinon.assert.notCalled(execCommandStub);
     });
 
     it('should not create a karma config when it already exists', async () => {
@@ -139,13 +141,15 @@ describe('CustomInitializers', () => {
       resolveStub.returns('./node_modules/@angular/cli/package.json');
       existsStub.resolves(true);
       readFileStub.resolves('{"version": "16.0.0"}');
-      execaStub.resolves({ stdout: Uint8Array.from([]) } as ExecaBufferResult);
+      execCommandStub.resolves({
+        stdout: '',
+      } as Awaited<ReturnType<typeof execCommand>>);
 
       // Act
       await sut.createConfig();
 
       // Assert
-      sinon.assert.notCalled(execaStub);
+      sinon.assert.notCalled(execCommandStub);
     });
 
     it('should log details when creating a karma config', async () => {
@@ -153,9 +157,9 @@ describe('CustomInitializers', () => {
       resolveStub.returns('./node_modules/@angular/cli/package.json');
       existsStub.resolves(false);
       readFileStub.resolves('{"version": "15.1.0"}');
-      execaStub.resolves({ stdout: 'Some detailed output' } as Result<{
-        encoding: 'utf8';
-      }>);
+      execCommandStub.resolves({
+        stdout: 'Some detailed output',
+      } as Awaited<ReturnType<typeof execCommand>>);
 
       // Act
       await sut.createConfig();

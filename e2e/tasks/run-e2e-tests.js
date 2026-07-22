@@ -4,7 +4,7 @@ import { parseArgs } from 'util';
 import os from 'os';
 import { fileURLToPath, URL } from 'url';
 
-import { execa } from 'execa';
+import { x } from 'tinyexec';
 import semver from 'semver';
 import { from, defer } from 'rxjs';
 import { tap, mergeAll, map } from 'rxjs/operators';
@@ -112,12 +112,17 @@ async function execNpm(command, testDir, { signal }) {
   const currentTestDir = path.resolve(testRootDir, testDir);
   console.log(`Exec ${testDir} pnpm ${command}`);
   try {
-    return await execa('npm', [command], {
-      cancelSignal: signal,
-      cwd: currentTestDir,
+    const result = await x('npm', [command], {
+      signal,
+      throwOnError: true,
+      nodeOptions: { cwd: currentTestDir },
     });
+    if (signal.aborted) {
+      return testDir;
+    }
+    return result;
   } catch (error) {
-    if (error.isCanceled) {
+    if (signal.aborted) {
       return testDir;
     } else {
       console.log(`X ${testDir}`);

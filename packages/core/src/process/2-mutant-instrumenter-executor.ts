@@ -1,4 +1,3 @@
-import type { execaCommand } from 'execa';
 import {
   Injector,
   tokens,
@@ -15,6 +14,7 @@ import { Reporter } from '@stryker-mutator/api/report';
 import { I } from '@stryker-mutator/util';
 
 import { coreTokens, PluginCreator } from '../di/index.js';
+import type { execCommand } from '../utils/exec.js';
 import { Sandbox } from '../sandbox/sandbox.js';
 import {
   ConcurrencyTokenProvider,
@@ -36,7 +36,7 @@ export interface MutantInstrumenterContext extends PluginContext {
   [coreTokens.reporter]: Required<Reporter>;
   [coreTokens.timer]: I<Timer>;
   [coreTokens.temporaryDirectory]: I<TemporaryDirectory>;
-  [coreTokens.execa]: typeof execaCommand;
+  [coreTokens.execCommand]: typeof execCommand;
   [coreTokens.process]: NodeJS.Process;
   [coreTokens.unexpectedExitRegistry]: I<UnexpectedExitHandler>;
   [coreTokens.pluginModulePaths]: readonly string[];

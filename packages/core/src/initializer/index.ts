@@ -1,8 +1,8 @@
 import { Injector } from 'typed-inject';
-import { execaCommand, execaCommandSync } from 'execa';
 import { resolveFromCwd } from '@stryker-mutator/util';
 
 import { coreTokens } from '../di/index.js';
+import { execCommand, execCommandSync } from '../utils/exec.js';
 
 import * as initializerTokens from './initializer-tokens.js';
 import { NpmClient } from './npm-client.js';
@@ -19,8 +19,8 @@ export async function initializerFactory(
 ): Promise<StrykerInitializer> {
   return provideLogging(await provideLoggingBackend(injector, process.stdout))
     .provideValue(initializerTokens.out, console.log)
-    .provideValue(coreTokens.execa, execaCommand)
-    .provideValue(coreTokens.execaSync, execaCommandSync)
+    .provideValue(coreTokens.execCommand, execCommand)
+    .provideValue(coreTokens.execCommandSync, execCommandSync)
     .provideValue(coreTokens.resolveFromCwd, resolveFromCwd)
     .provideFactory(initializerTokens.npmRegistry, getRegistry)
     .provideFactory(initializerTokens.restClientNpm, createNpmRegistryClient)

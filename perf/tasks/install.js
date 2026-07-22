@@ -1,7 +1,7 @@
 import fs from 'fs';
 import { fileURLToPath, URL } from 'url';
 import { minimatch } from 'minimatch';
-import { execa } from 'execa';
+import { x } from 'tinyexec';
 
 const testRootDirUrl = new URL('../test', import.meta.url);
 
@@ -52,5 +52,8 @@ async function install(testDir) {
     args.push('install');
   }
   console.log(`[${testDir}] ${command} ${args.join(' ')}`);
-  await execa(command, args, { cwd: fileURLToPath(testDirUrl) });
+  await x(command, args, {
+    throwOnError: true,
+    nodeOptions: { cwd: fileURLToPath(testDirUrl) },
+  });
 }

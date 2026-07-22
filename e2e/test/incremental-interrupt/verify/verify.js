@@ -20,7 +20,7 @@ import path from 'path';
 import { fileURLToPath, URL } from 'url';
 
 import { expect } from 'chai';
-import { execa } from 'execa';
+import { x } from 'tinyexec';
 import { it } from 'mocha';
 
 const rootResolve = path.resolve.bind(
@@ -58,27 +58,27 @@ describe('incremental interrupt', () => {
     // The signal reporter emits SIGINT after the first new mutant (default STRYKER_SIGNAL_AFTER=1).
     // UnexpectedExitHandler catches it, runs async exit handlers, then calls process.exit(130).
 
-    /** @type {import('execa').ExecaError | undefined} */
-    let execaError;
+    /** @type {import('tinyexec').NonZeroExitError | undefined} */
+    let execError;
     try {
-      await execa('stryker', ['run']);
+      await x('stryker', ['run'], { throwOnError: true });
     } catch (error) {
-      execaError = error;
+      execError = error;
     }
 
     // Guard: verify the process was actually interrupted (not a normal completion).
     expect(
-      execaError,
+      execError,
       'Stryker should have been interrupted, not completed normally',
     ).to.exist;
     // SIGINT = signal number 2; UnexpectedExitHandler calls process.exit(128 + 2) = 130.
     expect(
-      execaError.exitCode,
+      execError.exitCode,
       'Process should have exited with code 130 (128 + SIGINT signal number 2)',
     ).to.equal(130);
 
     // Verify the log message confirming the partial report was saved.
-    const output = execaError.stdout ?? '';
+    const output = execError.output?.stdout ?? '';
     expect(output).to.contain('Saved a partial incremental report');
 
     // Assert: the partial incremental report should have been written.
@@ -95,22 +95,25 @@ describe('incremental interrupt', () => {
     while (iteration < MAX_ITERATIONS) {
       iteration++;
 
-      /** @type {import('execa').ExecaError | undefined} */
-      let execaError;
+      /** @type {import('tinyexec').NonZeroExitError | undefined} */
+      let execError;
       let result;
       try {
-        result = await execa('stryker', ['run'], {
-          env: { STRYKER_SIGNAL_AFTER: '3' },
+        result = await x('stryker', ['run'], {
+          throwOnError: true,
+          nodeOptions: {
+            env: { ...process.env, STRYKER_SIGNAL_AFTER: '3' },
+          },
         });
       } catch (error) {
-        execaError = error;
+        execError = error;
       }
 
-      const stdout = execaError
-        ? (execaError.stdout ?? '')
+      const stdout = execError
+        ? (execError.output?.stdout ?? '')
         : (result.stdout ?? '');
 
-      if (!execaError) {
+      if (!execError) {
         // Stryker completed normally (exit 0) — all mutants tested.
         expect(result.exitCode).to.equal(0);
 
@@ -138,7 +141,7 @@ describe('incremental interrupt', () => {
       }
 
       // Process was interrupted.
-      expect(execaError.exitCode).to.equal(130);
+      expect(execError.exitCode).to.equal(130);
 
       // After the first iteration, verify that incremental reuse is happening.
       if (iteration > 1) {

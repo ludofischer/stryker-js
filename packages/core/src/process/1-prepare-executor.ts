@@ -11,11 +11,11 @@ import {
 } from '@stryker-mutator/api/plugin';
 import { frameworkPluginsFileUrl } from '@stryker-mutator/instrumenter';
 import { deepFreeze } from '@stryker-mutator/util';
-import { execaCommand } from 'execa';
 
 import { ConfigReader } from '../config/config-reader.js';
 import { coreTokens, PluginCreator } from '../di/index.js';
 import { TemporaryDirectory } from '../utils/temporary-directory.js';
+import { execCommand } from '../utils/exec.js';
 import { ConfigError } from '../errors.js';
 import { PluginLoader } from '../di/plugin-loader.js';
 import { reporterPluginsFileUrl } from '../reporters/index.js';
@@ -121,7 +121,7 @@ export class PrepareExecutor {
         .provideClass(coreTokens.reporter, BroadcastReporter)
         .provideValue(coreTokens.timer, timer)
         .provideValue(coreTokens.project, project)
-        .provideValue(coreTokens.execa, execaCommand)
+        .provideValue(coreTokens.execCommand, execCommand)
         .provideValue(coreTokens.process, process)
         .provideClass(coreTokens.unexpectedExitRegistry, UnexpectedExitHandler)
         .provideValue(

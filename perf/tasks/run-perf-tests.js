@@ -1,7 +1,7 @@
 import fs from 'fs';
 import { fileURLToPath, URL } from 'url';
 
-import { execa } from 'execa';
+import { x } from 'tinyexec';
 import { lastValueFrom, Observable, tap, throttleTime } from 'rxjs';
 import minimatch from 'minimatch';
 
@@ -55,10 +55,17 @@ function runStryker(testDir) {
   console.log(`(${testDir}) exec "${strykerBin} ${args.join(' ')}"`);
 
   return new Observable((observer) => {
-    const testProcess = execa(strykerBin, args, { timeout: 0, cwd: fileURLToPath(currentTestDirUrl), stdio: 'pipe' });
+    const testProcess = x(strykerBin, args, {
+      timeout: 0,
+      throwOnError: true,
+      nodeOptions: { cwd: fileURLToPath(currentTestDirUrl), stdio: 'pipe' },
+    });
     let stderr = '';
-    testProcess.stderr?.on('data', (chunk) => (stderr += chunk.toString()));
-    testProcess.stdout?.on('data', (chunk) => observer.next(chunk.toString().trim()));
-    testProcess.then(() => observer.complete()).catch((error) => observer.error(error));
+    testProcess.process?.stderr?.on('data', (chunk) => (stderr += chunk.toString()));
+    testProcess.process?.stdout?.on('data', (chunk) => observer.next(chunk.toString().trim()));
+    testProcess.then(
+      () => observer.complete(),
+      (error) => observer.error(error),
+    );
   });
 }

@@ -1,6 +1,5 @@
 import path from 'path';
 
-import type { execaCommand } from 'execa';
 import { npmRunPathEnv } from 'npm-run-path';
 import { StrykerOptions } from '@stryker-mutator/api/core';
 import {
@@ -13,6 +12,7 @@ import { tokens, commonTokens, Disposable } from '@stryker-mutator/api/plugin';
 
 import { TemporaryDirectory } from '../utils/temporary-directory.js';
 import { fileUtils } from '../utils/file-utils.js';
+import type { execCommand as ExecCommand } from '../utils/exec.js';
 import { coreTokens } from '../di/index.js';
 import { UnexpectedExitHandler } from '../unexpected-exit-handler.js';
 import { ProjectFile } from '../fs/index.js';
@@ -37,7 +37,7 @@ export class Sandbox implements Disposable {
     commonTokens.logger,
     coreTokens.temporaryDirectory,
     coreTokens.project,
-    coreTokens.execa,
+    coreTokens.execCommand,
     coreTokens.unexpectedExitRegistry,
   );
 
@@ -49,7 +49,7 @@ export class Sandbox implements Disposable {
     private readonly log: Logger,
     temporaryDirectory: I<TemporaryDirectory>,
     private readonly project: Project,
-    private readonly execCommand: typeof execaCommand,
+    private readonly execCommand: typeof ExecCommand,
     unexpectedExitHandler: I<UnexpectedExitHandler>,
   ) {
     if (options.inPlace) {

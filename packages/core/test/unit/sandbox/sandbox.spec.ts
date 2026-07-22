@@ -1,6 +1,5 @@
 import path from 'path';
 
-import type { execaCommand } from 'execa';
 import { npmRunPathEnv } from 'npm-run-path';
 import { expect } from 'chai';
 import sinon from 'sinon';
@@ -11,6 +10,7 @@ import { FileDescriptions } from '@stryker-mutator/api/core';
 
 import { Sandbox } from '../../../src/sandbox/sandbox.js';
 import { coreTokens } from '../../../src/di/index.js';
+import type { execCommand } from '../../../src/utils/exec.js';
 import { TemporaryDirectory } from '../../../src/utils/temporary-directory.js';
 import { fileUtils } from '../../../src/utils/file-utils.js';
 import { UnexpectedExitHandler } from '../../../src/unexpected-exit-handler.js';
@@ -21,7 +21,7 @@ describe(Sandbox.name, () => {
   let temporaryDirectoryMock: sinon.SinonStubbedInstance<TemporaryDirectory>;
   let symlinkJunctionStub: sinon.SinonStub;
   let findNodeModulesListStub: sinon.SinonStub;
-  let execaCommandMock: sinon.SinonStubbedInstance<I<typeof execaCommand>>;
+  let execCommandMock: sinon.SinonStubbedInstance<I<typeof execCommand>>;
   let unexpectedExitHandlerMock: sinon.SinonStubbedInstance<
     I<UnexpectedExitHandler>
   >;
@@ -37,7 +37,7 @@ describe(Sandbox.name, () => {
     moveDirectoryRecursiveStub = sinon
       .stub(fileUtils, 'moveDirectoryRecursive')
       .resolves();
-    execaCommandMock = sinon.stub();
+    execCommandMock = sinon.stub();
     unexpectedExitHandlerMock = {
       registerHandler: sinon.stub(),
       dispose: sinon.stub(),
@@ -65,8 +65,8 @@ describe(Sandbox.name, () => {
       .provideValue(coreTokens.project, project)
       .provideValue(coreTokens.temporaryDirectory, temporaryDirectoryMock)
       .provideValue(
-        coreTokens.execa,
-        execaCommandMock as unknown as typeof execaCommand,
+        coreTokens.execCommand,
+        execCommandMock as unknown as typeof execCommand,
       )
       .provideValue(
         coreTokens.unexpectedExitRegistry,
@@ -286,7 +286,7 @@ describe(Sandbox.name, () => {
       testInjector.options.buildCommand = 'npm run build';
       const sut = createSut();
       await sut.init();
-      expect(execaCommandMock).calledWith('npm run build', {
+      expect(execCommandMock).calledWith('npm run build', {
         cwd: SANDBOX_WORKING_DIR,
         env: npmRunPathEnv(),
       });
@@ -301,7 +301,7 @@ describe(Sandbox.name, () => {
       testInjector.options.buildCommand = undefined;
       const sut = createSut();
       await sut.init();
-      expect(execaCommandMock).not.called;
+      expect(execCommandMock).not.called;
     });
 
     it('should execute the buildCommand before the node_modules are symlinked', async () => {
@@ -309,7 +309,7 @@ describe(Sandbox.name, () => {
       testInjector.options.buildCommand = 'npm run build';
       const sut = createSut();
       await sut.init();
-      expect(execaCommandMock).calledBefore(symlinkJunctionStub);
+      expect(execCommandMock).calledBefore(symlinkJunctionStub);
     });
   });
 

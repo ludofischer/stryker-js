@@ -1,7 +1,7 @@
-import { execaCommandSync } from 'execa';
 import { RestClient } from 'typed-rest-client';
 import * as initializerTokens from './initializer-tokens.js';
 import { coreTokens } from '../di/index.js';
+import type { execCommandSync as ExecCommandSync } from '../utils/exec.js';
 import { errorToString } from '@stryker-mutator/util';
 import { Logger } from '@stryker-mutator/api/logging';
 import { commonTokens } from '@stryker-mutator/api/plugin';
@@ -10,7 +10,7 @@ const DEFAULT_NPM_REGISTRY = 'https://registry.npmjs.com';
 
 function getRegistry(
   logger: Logger,
-  execaSync: typeof execaCommandSync,
+  execCommandSync: typeof ExecCommandSync,
 ): string {
   if (process.env.npm_config_registry) {
     return process.env.npm_config_registry;
@@ -20,8 +20,7 @@ function getRegistry(
   } else {
     // Using global as when trying to get the registry inside npm workspace it would fail
     try {
-      const registry = execaSync('npm config get --global registry', {
-        stdout: 'pipe',
+      const registry = execCommandSync('npm config get --global registry', {
         timeout: 20000,
       });
 
@@ -37,7 +36,7 @@ function getRegistry(
   }
 }
 
-getRegistry.inject = [commonTokens.logger, coreTokens.execaSync] as const;
+getRegistry.inject = [commonTokens.logger, coreTokens.execCommandSync] as const;
 
 function createNpmRegistryClient(npmRegistry: string): RestClient {
   return new RestClient('npm', npmRegistry);

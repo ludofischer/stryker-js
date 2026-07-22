@@ -2,14 +2,11 @@ import { promises as fsPromises } from 'fs';
 import path from 'path';
 import { fileURLToPath, URL } from 'url';
 
-import { use, expect } from 'chai';
-import { execa, execaSync } from 'execa';
+import { expect } from 'chai';
+import { x, xSync } from 'tinyexec';
 import { it } from 'mocha';
-import chaiAsPromised from 'chai-as-promised';
 
 import { expectMetricsJsonToMatchSnapshot } from '../../../helpers.js';
-
-use(chaiAsPromised);
 
 const rootResolve = path.resolve.bind(
   path,
@@ -35,7 +32,7 @@ describe('in place', () => {
     await fsPromises.rm(rootResolve('.lock'), { force: true, recursive: true });
   });
   it('should reset files after a successful run', async () => {
-    execaSync('stryker', ['run']);
+    xSync('stryker', ['run'], { throwOnError: true });
     const addJSContent = await fsPromises.readFile(
       rootResolve('src', 'add.js'),
       'utf-8',
@@ -43,18 +40,18 @@ describe('in place', () => {
     expect(addJSContent).eq(originalAddJSContent);
   });
   it('should report correct score', async () => {
-    execaSync('stryker', ['run']);
+    xSync('stryker', ['run'], { throwOnError: true });
     await expectMetricsJsonToMatchSnapshot();
   });
   it('should also reset the files if Stryker exits unexpectedly', async () => {
     // Arrange
     let addJSMutatedContent;
     await fsPromises.writeFile(rootResolve('.lock'), ''); // this will lock the test run completion
-    const onGoingStrykerRun = execa('node', [
+    const onGoingStrykerRun = x('node', [
       path.resolve('..', '..', 'node_modules', '.bin', 'stryker'),
       'run',
     ]);
-    onGoingStrykerRun.stdout.on('data', (data) => {
+    onGoingStrykerRun.process.stdout.on('data', (data) => {
       if (data.toString().includes('Starting initial test run')) {
         readAddJS()
           .then((content) => {
@@ -70,8 +67,9 @@ describe('in place', () => {
       }
     });
     // Act
-    await expect(onGoingStrykerRun).rejected;
+    await onGoingStrykerRun;
     // Assert
+    expect(onGoingStrykerRun.killed).eq(true);
     expect(await readAddJS()).eq(originalAddJSContent);
     expect(addJSMutatedContent).not.eq(originalAddJSContent);
   });
